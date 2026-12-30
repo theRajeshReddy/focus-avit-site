@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Focus-aViT: task-aware spatial token allocation and reliability-guided memory for video object segmentation.">
+  <meta name="theme-color" content="#f7faf9">
+  <meta property="og:title" content="Focus-aViT">
+  <meta property="og:description" content="Task-aware spatial token allocation and reliability-guided memory for video object segmentation.">
+  <meta property="og:image" content="https://therajeshreddy.github.io/focus-avit-site/assets/architecture.png">
+  <title>Focus-aViT | Video Object Segmentation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="wordmark" href="#top">Focus<span>-aViT</span></a>
+      <nav aria-label="Project navigation">
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <h1>Focus-aViT</h1>
+        <p class="subtitle">Task-Aware Spatial Token Allocation and Reliability-Guided Memory for Video Object Segmentation</p>
+        <p class="authors">Rajesh Reddy Chintha <span aria-hidden="true">·</span> Harsha Karipineni</p>
+        <div class="actions">
+          <a class="button primary" href="assets/focus-avit.pdf">Read the paper <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/theRajeshReddy/focus-avit">GitHub <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://github.com/theRajeshReddy/focus-avit/blob/main/paper/REPRODUCE.md">Reproduce</a>
+        </div>
+        <p class="lead">Focus-aViT uses previous segmentation predictions to decide where a video encoder should spend fine-resolution tokens, recovers spatial coverage when tracking deteriorates, and selectively updates object memory.</p>
+      </div>
+    </section>
+
+    <section class="key-results" aria-label="Key experimental findings">
+      <article>
+        <strong>74–75%</strong>
+        <span>fewer noninitial spatial tokens on DAVIS and VOST</span>
+      </article>
+      <article>
+        <strong>2.76× / 3.47×</strong>
+        <span>T4 synchronized step speedup on DAVIS / VOST</span>
+      </article>
+      <article>
+        <strong>100</strong>
+        <span>development-set videos in the primary comparison</span>
+      </article>
+    </section>
+
+    <div class="paper-body">
+      <section id="method" class="section">
+        <header class="section-head">
+          <p class="eyebrow">Method</p>
+          <h2>Spatial computation guided by tracking evidence</h2>
+        </header>
+        <figure class="figure">
+          <img src="assets/architecture.png" alt="Diagram of the conditional spatial controller, priority quadtree, frozen aViT, feature adapter, Cutie decoder, reliability gate, and persistent object memory with next-frame feedback." width="1183" height="757" loading="eager">
+          <figcaption>Online computation in Focus-aViT. The aViT spatial canvas is reset at each frame; the separate Cutie temporal object memory persists.</figcaption>
+        </figure>
+        <div class="method-grid">
+          <article>
+            <h3>Spatial allocation</h3>
+            <p>A mask-guided priority map directs a mixed-resolution quadtree layout. Periodic RGB refresh and conditional recovery increase coverage when prior predictions become unreliable.</p>
+          </article>
+          <article>
+            <h3>Frozen visual encoder</h3>
+            <p>One spatial layout is passed to a frozen aViT-B encoder. Learned feature projections adapt its output to the Cutie segmentation readout.</p>
+          </article>
+          <article>
+            <h3>Object memory</h3>
+            <p>Individual object reliability determines candidate memory writes. Selective sensory recovery permits reliable objects to update after stale memory intervals.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="results" class="section">
+        <header class="section-head">
+          <p class="eyebrow">Experiments</p>
+          <h2>Accuracy and efficiency across three GPU environments</h2>
+          <p>Full DAVIS 2017 validation (30 videos) and VOST validation (70 videos). Dense aViT and Focus-aViT share the same frozen backbone, projection-adapted Cutie readout, input preparation and eligible exact runtime optimizations.</p>
+        </header>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Full benchmark comparisons">
+          <table>
+            <caption>Primary comparison against optimized default-precision dense aViT.</caption>
+            <thead>
+              <tr><th rowspan="2" scope="col">GPU</th><th rowspan="2" scope="col">Dataset</th><th colspan="2" scope="colgroup">Quality (%)</th><th colspan="2" scope="colgroup">Tokens/frame</th><th colspan="2" scope="colgroup">Step (ms)</th><th rowspan="2" scope="col">Speedup</th></tr>
+              <tr><th scope="col">Dense</th><th scope="col">Focus-aViT</th><th scope="col">Dense</th><th scope="col">Focus-aViT</th><th scope="col">Dense</th><th scope="col">Focus-aViT</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">RTX 3050</th><td>DAVIS</td><td>82.32</td><td>83.87</td><td>1114.5</td><td>280.0</td><td>119.72</td><td>113.34</td><td class="gain">1.06×</td></tr>
+              <tr><th scope="row">RTX 3050</th><td>VOST</td><td>34.39</td><td>36.24</td><td>1327.5</td><td>347.6</td><td>123.92</td><td>118.30</td><td class="gain">1.05×</td></tr>
+              <tr><th scope="row">T4</th><td>DAVIS</td><td>82.41</td><td>83.87</td><td>1114.5</td><td>279.5</td><td>245.09</td><td>88.93</td><td class="gain">2.76×</td></tr>
+              <tr><th scope="row">T4</th><td>VOST</td><td>34.53</td><td>36.23</td><td>1327.5</td><td>348.4</td><td>281.18</td><td>81.06</td><td class="gain">3.47×</td></tr>
+              <tr><th scope="row">L4</th><td>DAVIS</td><td>82.47</td><td>83.89</td><td>1114.5</td><td>280.0</td><td>49.47</td><td>50.08</td><td class="loss">0.99×</td></tr>
+              <tr><th scope="row">L4</th><td>VOST</td><td>34.50</td><td>36.14</td><td>1327.5</td><td>349.1</td><td>46.28</td><td>48.45</td><td class="loss">0.96×</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Quality denotes DAVIS J&amp;F or VOST J. Latency is the mean of per-video median synchronized noninitial step times. Speedup is dense latency divided by Focus-aViT latency. Paired quality confidence intervals include zero. The full paper also reports equal-precision dense comparisons and host-inclusive timing.</p>
+        <figure class="figure compact">
+          <img src="assets/quality_tokens.png" alt="Paired quality difference intervals and token fractions comparing Focus-aViT with optimized dense, and speedup ratios on RTX 3050, T4 and L4." loading="lazy">
+          <figcaption>Quality and token trade-offs across the evaluated benchmark protocols. Speedup varies by GPU environment.</figcaption>
+        </figure>
+        <div class="two-columns">
+          <article class="result-card">
+            <h3>Memory admission</h3>
+            <p>Partial admission improves DAVIS by 1.18 J&amp;F points over otherwise matched strict gating (95% CI 0.12 to 2.43). Retrospective membership controls remain competitive on VOST.</p>
+          </article>
+          <article class="result-card">
+            <h3>Additional benchmarks</h3>
+            <p>On the 50-video LVOS V1 overlap subset, Focus-aViT scores 50.44 versus 46.09 J&amp;F; the paired interval includes zero. On SegTrack V2, it scores 87.72 versus 91.21 J.</p>
+          </article>
+        </div>
+        <h3>Heterogeneous tracking outcomes</h3>
+        <figure class="figure">
+          <img src="assets/qualitative.png" alt="Qualitative comparison of ground truth, optimized dense aViT and Focus-aViT on the soapbox and india DAVIS clips, representing the largest positive and negative per-video quality differences." loading="lazy">
+          <figcaption>Selected DAVIS clips with the largest positive and negative full-video J&amp;F differences. Each row shows the middle frame rather than a representative average case.</figcaption>
+        </figure>
+      </section>
+
+      <section id="limitations" class="section">
+        <header class="section-head">
+          <p class="eyebrow">Interpretation</p>
+          <h2>Scope and limitations</h2>
+        </header>
+        <ul class="limitations">
+          <li>DAVIS and VOST validation informed development. Quality point estimates are higher, but the paired intervals include zero.</li>
+          <li>Token savings are consistent on the measured environments; L4 is slower than practical dense inference, and VOST's slowdown is supported by its paired interval.</li>
+          <li>Retrospective write-membership controls can outperform online confidence-based selection on VOST. Matched-budget spatial and memory interaction experiments are needed to isolate causal effects.</li>
+          <li>The results are specific to the tested adapted aViT–Cutie pipeline; additional independent evaluation and native VOS baselines remain future work.</li>
+        </ul>
+        <p><a href="https://github.com/theRajeshReddy/focus-avit/tree/main/paper_evidence">Verified numerical evidence</a> · <a href="https://github.com/theRajeshReddy/focus-avit/blob/main/paper/REPRODUCE.md">Reproduction protocol</a></p>
+      </section>
+
+      <section id="citation" class="section citation">
+        <header class="section-head">
+          <h2>Citation</h2>
+          <p>Preprint, December 2026.</p>
+        </header>
+        <pre><code>@misc{chintha2026focusavit,
+  title  = {Focus-aViT: Task-Aware Spatial Token Allocation
+            and Reliability-Guided Memory for Video Object Segmentation},
+  author = {Chintha, Rajesh Reddy and Karipineni, Harsha},
+  year   = {2026},
+  url    = {https://github.com/theRajeshReddy/focus-avit}
+}</code></pre>
+        <p class="note">Related work: <a href="https://arxiv.org/abs/2611.34863">Focus Only on What's Important</a> · <a href="https://arxiv.org/abs/2611.39952">Active Vision Transformers</a></p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>Focus-aViT</span>
+    <a href="https://github.com/theRajeshReddy/focus-avit">Source code and reproduction</a>
+  </footer>
+</body>
+</html>
