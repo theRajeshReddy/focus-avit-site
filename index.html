@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Focus-aViT: task-aware spatial token allocation and reliability-guided memory for video object segmentation.">
-  <meta name="theme-color" content="#f7faf9">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="Focus-aViT">
   <meta property="og:description" content="Task-aware spatial token allocation and reliability-guided memory for video object segmentation.">
   <meta property="og:image" content="https://therajeshreddy.github.io/focus-avit-site/assets/architecture.png">
   <title>Focus-aViT | Video Object Segmentation</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -17,9 +18,10 @@
     <div class="nav-wrap">
       <a class="wordmark" href="#top">Focus<span>-aViT</span></a>
       <nav aria-label="Project navigation">
+        <a href="#demo">Demo</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
-        <a href="#limitations">Limitations</a>
+        <a href="#explorer">Explorer</a>
         <a href="#citation">Citation</a>
       </nav>
     </div>
@@ -30,11 +32,11 @@
       <div class="hero-inner">
         <h1>Focus-aViT</h1>
         <p class="subtitle">Task-Aware Spatial Token Allocation and Reliability-Guided Memory for Video Object Segmentation</p>
-        <p class="authors">Rajesh Reddy Chintha <span aria-hidden="true">·</span> Harsha Karipineni</p>
+        <p class="authors">Rajesh Reddy Chintha <span aria-hidden="true">·</span> Harsha Karipineni</p><p class="affiliation">Independent Researchers</p>
         <div class="actions">
           <a class="button primary" href="assets/focus-avit.pdf">Read the paper <span aria-hidden="true">↗</span></a>
           <a class="button" href="https://github.com/theRajeshReddy/focus-avit">GitHub <span aria-hidden="true">↗</span></a>
-          <a class="button" href="https://github.com/theRajeshReddy/focus-avit/blob/main/paper/REPRODUCE.md">Reproduce</a>
+          <a class="button" href="https://github.com/theRajeshReddy/focus-avit/blob/main/docs/REPRODUCE.md">Reproduce</a> <a class="button" href="#citation">BibTeX</a>
         </div>
         <p class="lead">Focus-aViT uses previous segmentation predictions to decide where a video encoder should spend fine-resolution tokens, recovers spatial coverage when tracking deteriorates, and selectively updates object memory.</p>
       </div>
@@ -56,6 +58,26 @@
     </section>
 
     <div class="paper-body">
+      <section class="section teaser" aria-label="Overview of experimental findings">
+        <figure class="figure"><img src="assets/quality_tokens.png" alt="Quality differences, noninitial spatial token ratios, and GPU-specific speedup"><figcaption>Full-benchmark accuracy and efficiency. Paired quality intervals include zero; latency gains vary across hardware.</figcaption></figure>
+      </section>
+      <section id="abstract" class="section prose">
+        <h2>Abstract</h2>
+        <p>Video object segmentation repeatedly computes dense visual features even though previous predictions provide spatial priors for allocating computation. Errors in these priors can misdirect subsequent sampling and degrade temporal memory. We present Focus-aViT, an online controller that combines task-aware mixed-resolution token allocation in a frozen Active Vision Transformer with reliability-guided object memory in a projection-adapted Cutie readout. It prioritizes predicted foreground, invokes RGB-guided or dense recovery when tracking evidence deteriorates, and selectively updates persistent object memory. Across the full DAVIS 2017 and VOST validation sets (100 development videos), Focus-aViT reduces noninitial tokens by 74.9% and 73.8% on an RTX 3050 relative to optimized dense aViT with the same readout. The respective quality scores are 83.87 versus 82.32 J&amp;F and 36.24 versus 34.39 J; paired quality confidence intervals include zero. Synchronized step latency decreases by 5.3% and 4.5% on the laptop, with speedups of 2.76× and 3.47× on T4, but increases by 1.2% and 4.7% on L4. Partial admission improves DAVIS over strict gating by 1.18 J&amp;F, while SegTrack V2 shows a 3.49-point J loss. These results characterize the benefits and limits of coupling spatial allocation with temporal memory in video segmentation.</p>
+      </section>
+      <section id="demo" class="section">
+        <h2>Explore spatial token allocation</h2>
+        <p>A synthetic sequence illustrates the released mask-guided quadtree rule using prior masks. Move through the sequence to see how the token layout follows objects.</p>
+        <div class="interactive">
+          <div class="demo-grid">
+            <figure><canvas id="dense-canvas" width="720" height="720" aria-label="Dense synthetic token layout"></canvas><figcaption>Dense · <strong id="dense-count">—</strong> tokens</figcaption></figure>
+            <figure><canvas id="mask-canvas" width="720" height="720" aria-label="Mask-guided synthetic token layout"></canvas><figcaption>Mask-guided · <strong id="mask-count">—</strong> tokens</figcaption></figure>
+          </div>
+          <div class="controls"><button id="play" type="button">Play</button><label for="frame">Frame <output id="frame-number">1</output> / 12</label><input id="frame" type="range" min="0" max="11" value="0" step="1"><span id="saving" aria-live="polite"></span></div>
+          <p class="note">Synthetic spatial allocation only. The exact layouts are generated with the public compiler; this demo does not run segmentation or measure accuracy.</p>
+          <noscript><p>JavaScript is required for the interactive view. <a href="https://github.com/theRajeshReddy/focus-avit/blob/main/docs/DEMO.md">Run the CPU demo locally.</a></p></noscript>
+        </div>
+      </section>
       <section id="method" class="section">
         <header class="section-head">
           <p class="eyebrow">Method</p>
@@ -105,10 +127,7 @@
           </table>
         </div>
         <p class="note">Quality denotes DAVIS J&amp;F or VOST J. Latency is the mean of per-video median synchronized noninitial step times. Speedup is dense latency divided by Focus-aViT latency. Paired quality confidence intervals include zero. The full paper also reports equal-precision dense comparisons and host-inclusive timing.</p>
-        <figure class="figure compact">
-          <img src="assets/quality_tokens.png" alt="Paired quality difference intervals and token fractions comparing Focus-aViT with optimized dense, and speedup ratios on RTX 3050, T4 and L4." loading="lazy">
-          <figcaption>Quality and token trade-offs across the evaluated benchmark protocols. Speedup varies by GPU environment.</figcaption>
-        </figure>
+        
         <div class="two-columns">
           <article class="result-card">
             <h3>Memory admission</h3>
@@ -126,6 +145,21 @@
         </figure>
       </section>
 
+      <section id="explorer" class="section">
+        <h2>Interactive benchmark explorer</h2>
+        <p>Select a study and dataset, then inspect the archived operating points. Comparisons are scoped to the selected protocol; quality metrics are dataset-specific.</p>
+        <div class="interactive">
+          <div class="controls">
+            <label>Study <select id="study"></select></label>
+            <label>Dataset <select id="dataset"></select></label>
+            <label>GPU <select id="gpu"></select></label>
+            <label>Horizontal axis <select id="axis"><option value="tokens">Tokens/frame</option><option value="step_ms">Step latency (ms)</option><option value="host_ms">Host-inclusive latency (ms)</option></select></label>
+          </div>
+          <div id="chart" aria-label="Accuracy versus selected efficiency metric"></div>
+          <div class="table-wrap"><table id="explorer-table"><caption id="study-caption">Archived aggregate values</caption><thead><tr><th scope="col">Arm</th><th scope="col">Quality</th><th scope="col">Tokens</th><th scope="col">Step ms</th><th scope="col">Host ms</th></tr></thead><tbody></tbody></table></div>
+          <p class="note"><a id="source" href="https://github.com/theRajeshReddy/focus-avit/tree/main/paper_evidence">Source evidence</a> · <a href="assets/results.json" download>Download explorer data</a>. See the paper for paired confidence intervals and precise timing definitions.</p>
+        </div>
+      </section>
       <section id="limitations" class="section">
         <header class="section-head">
           <p class="eyebrow">Interpretation</p>
@@ -145,7 +179,7 @@
           <h2>Citation</h2>
           <p>Preprint, December 2026.</p>
         </header>
-        <pre><code>@misc{chintha2026focusavit,
+        <button id="copy" type="button">Copy BibTeX</button> <span id="copy-status" role="status"></span><pre><code id="bibtex">@misc{chintha2026focusavit,
   title  = {Focus-aViT: Task-Aware Spatial Token Allocation
             and Reliability-Guided Memory for Video Object Segmentation},
   author = {Chintha, Rajesh Reddy and Karipineni, Harsha},
@@ -160,5 +194,6 @@
     <span>Focus-aViT</span>
     <a href="https://github.com/theRajeshReddy/focus-avit">Source code and reproduction</a>
   </footer>
+  <script src="app.js" defer></script>
 </body>
 </html>
