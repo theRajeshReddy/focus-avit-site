@@ -87,18 +87,31 @@ async function explorer() {
       let yy=60+i*52.5, xx=85+i*142.5;
       plot.append(svg("line",{x1:85,y1:yy,x2:655,y2:yy,stroke:"#dce3ed"}));
       plot.append(svg("text",{x:75,y:yy+4,"text-anchor":"end",class:"tick"},(minY+dy*1.12-i*(dy*1.24)/4).toFixed(1)));
-      plot.append(svg("text",{x:xx,y:290,"text-anchor":"middle",class:"tick"},(minX-dx*.08+i*dx*1.16/4).toFixed(0)));
+      plot.append(svg("text",{x:xx,y:290,"text-anchor":"middle",class:"tick"},(minX-dx*.08+i*dx*1.16/4).toFixed(dx < 5 ? 1 : 0)));
     }
     plot.append(svg("text",{x:370,y:320,"text-anchor":"middle",class:"tick"},axis.selectedOptions[0].text));
     plot.append(svg("text",{x:10,y:27,class:"tick"},qualityKey+" (%)"));
-    points.forEach((p,i)=>{
-      const c=svg("circle",{cx:x(p.x),cy:y(p.y),r:p.name==="latest"?8:6,fill:p.name==="latest"?"#b45309":"#1e40af",tabindex:"0"});
-      c.append(svg("title",{},p.name+": "+p.x.toFixed(2)+", "+p.y.toFixed(2)));
-      const show=()=>byId("point-detail").textContent=p.name+" · "+p.x.toFixed(2)+" · "+p.y.toFixed(2);
+    // Group identical coordinates without shifting or altering archived values.
+    const groups = new Map();
+    points.forEach(p => {
+      const key = JSON.stringify([p.x,p.y]);
+      if (!groups.has(key)) groups.set(key,{...p,names:[]});
+      groups.get(key).names.push(p.name);
+    });
+    groups.forEach(p=>{
+      const latest=p.names.includes("latest");
+      const names=p.names.join(", ");
+      const c=svg("circle",{cx:x(p.x),cy:y(p.y),r:latest?8:6,fill:latest?"#b45309":"#1e40af",opacity:"0.86",tabindex:"0","aria-label":names});
+      c.append(svg("title",{},names+": "+p.x.toFixed(2)+", "+p.y.toFixed(2)));
+      const show=()=>byId("point-detail").textContent=names+" · "+p.x.toFixed(2)+" · "+p.y.toFixed(2);
       c.addEventListener("focus",show); c.addEventListener("pointerenter",show); c.addEventListener("click",show);
       plot.append(c);
     });
     chart.append(plot);
+    const legend=document.createElement("p");
+    legend.className="note";
+    legend.textContent="● Orange: latest Focus-aViT   ·   ● Blue: other arms. Coincident points list every arm.";
+    chart.append(legend);
     const detail=document.createElement("p"); detail.id="point-detail"; detail.className="note"; detail.textContent="Focus or hover over a point to see its arm and values."; chart.append(detail);
   }
   study.addEventListener("change",filter); dataset.addEventListener("change",filterGPU); gpu.addEventListener("change",render); axis.addEventListener("change",render);

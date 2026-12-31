@@ -9,7 +9,7 @@
   <meta property="og:description" content="Task-aware spatial token allocation and reliability-guided memory for video object segmentation.">
   <meta property="og:image" content="https://therajeshreddy.github.io/focus-avit-site/assets/architecture.png">
   <title>Focus-aViT | Video Object Segmentation</title>
-  <link rel="stylesheet" href="styles.css?v=20261230">
+  <link rel="stylesheet" href="styles.css?v=review-v1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
@@ -34,7 +34,7 @@
         <p class="subtitle">Task-Aware Spatial Token Allocation and Reliability-Guided Memory for Video Object Segmentation</p>
         <p class="authors">Rajesh Reddy Chintha <span aria-hidden="true">·</span> Harsha Karipineni</p><p class="affiliation">Independent Researchers</p>
         <div class="actions">
-          <a class="button primary" href="assets/focus-avit.pdf?v=final-v1">Read the paper <span aria-hidden="true">↗</span></a>
+          <a class="button primary" href="assets/focus-avit.pdf?v=review-v1">Read the paper <span aria-hidden="true">↗</span></a>
           <a class="button" href="https://github.com/theRajeshReddy/focus-avit">GitHub <span aria-hidden="true">↗</span></a>
           <a class="button" href="https://github.com/theRajeshReddy/focus-avit/blob/main/docs/REPRODUCE.md">Reproduce</a> <a class="button" href="#citation">BibTeX</a>
         </div>
@@ -63,7 +63,7 @@
       </section>
       <section id="abstract" class="section prose">
         <h2>Abstract</h2>
-        <p>Video object segmentation repeatedly computes dense visual features even though previous predictions provide spatial priors for allocating computation. Errors in these priors can misdirect subsequent sampling and degrade temporal memory. We present Focus-aViT, an online controller that combines task-aware mixed-resolution token allocation in a frozen Active Vision Transformer with reliability-guided object memory in a projection-adapted Cutie readout. It prioritizes predicted foreground, invokes RGB-guided or dense recovery when tracking evidence deteriorates, and selectively updates persistent object memory. Across the full DAVIS 2017 and VOST validation sets (100 development videos), Focus-aViT reduces noninitial tokens by 74.9% and 73.8% on an RTX 3050 relative to optimized dense aViT with the same readout. The respective quality scores are 83.87 versus 82.32 J&amp;F and 36.24 versus 34.39 J; paired quality confidence intervals include zero. Synchronized step latency decreases by 5.3% and 4.5% on the laptop, with speedups of 2.76× and 3.47× on T4, but increases by 1.2% and 4.7% on L4. Partial admission improves DAVIS over strict gating by 1.18 J&amp;F, while SegTrack V2 shows a 3.49-point J loss. These results characterize the benefits and limits of coupling spatial allocation with temporal memory in video segmentation.</p>
+        <p>Video object segmentation must allocate spatial detail efficiently while recovering from errors in its own predictions. We present Focus-aViT, a causal controller for a frozen Active Vision Transformer and projection-adapted Cutie readout. It resets the encoder canvas each frame and retains separate temporal object memory. Mask-guided mixed-resolution sampling escalates to RGB-guided or dense recovery when tracking evidence deteriorates, while reliable objects enter memory individually. Across 100 DAVIS 2017 and VOST development videos, Focus-aViT uses approximately 74–75% fewer noninitial tokens than optimized dense aViT with the same readout. Quality is 83.87 versus 82.32 J&amp;F on DAVIS and 36.24 versus 34.39 J on VOST (RTX 3050; paired 95% intervals include zero). Dense-to-Focus synchronized step speedups on DAVIS/VOST are 1.06×/1.05× on the laptop and 2.76×/3.47× on T4, falling to 0.99×/0.96× on L4, where practical dense encoder timing is already comparable. Individual object admission improves DAVIS by 1.18 J&amp;F relative to strict all-object admission; retrospective memory controls remain competitive on VOST, and transfer to SegTrack V2 loses 3.49 J points. The findings distinguish spatial token savings from realized latency and identify limitations of online memory selection.</p>
       </section>
       <section id="demo" class="section">
         <h2>Explore spatial token allocation</h2>
@@ -84,7 +84,7 @@
           <h2>Spatial computation guided by tracking evidence</h2>
         </header>
         <figure class="figure">
-          <img src="assets/architecture.png" alt="Diagram of the conditional spatial controller, priority quadtree, frozen aViT, feature adapter, Cutie decoder, reliability gate, and persistent object memory with next-frame feedback." width="1183" height="757" loading="eager">
+          <img src="assets/architecture.png?v=review-v1" alt="Diagram of the conditional spatial controller, priority quadtree, frozen aViT, feature adapter, Cutie decoder, reliability gate, and persistent object memory with next-frame feedback." width="1183" height="757" loading="eager">
           <figcaption>Online computation in Focus-aViT. The aViT spatial canvas is reset at each frame; the separate Cutie temporal object memory persists.</figcaption>
         </figure>
         <div class="method-grid">
@@ -126,7 +126,7 @@
             </tbody>
           </table>
         </div>
-        <p class="note">Quality denotes DAVIS J&amp;F or VOST J. Latency is the mean of per-video median synchronized noninitial step times. Speedup is dense latency divided by Focus-aViT latency. Paired quality confidence intervals include zero. The full paper also reports equal-precision dense comparisons and host-inclusive timing.</p>
+        <p class="note">Quality denotes DAVIS J&amp;F or VOST J. Latency is the mean of per-video median synchronized noninitial step times. Speedup is dense latency divided by Focus-aViT latency. Paired quality confidence intervals include zero. The full paper also reports equal-precision dense comparisons and host-inclusive timing. The practical dense encoder on L4 already takes approximately 21 ms, comparable to the Focus encoder in that environment.</p>
         
         <div class="two-columns">
           <article class="result-card">
@@ -194,6 +194,6 @@
     <span>Focus-aViT</span>
     <a href="https://github.com/theRajeshReddy/focus-avit">Source code and reproduction</a>
   </footer>
-  <script src="app.js?v=final-v1" defer></script>
+  <script src="app.js?v=review-v1" defer></script>
 </body>
 </html>

@@ -135,4 +135,6 @@ input[type=range] { accent-color:var(--accent); flex:1; min-width:100px; }
   .controls { gap:.65rem; }
   .controls label { width:100%; justify-content:space-between; }
   .controls select { max-width:72%; }
+  #demo label[for="frame"] { width:auto; justify-content:flex-start; flex-wrap:nowrap; }
+  #chart .tick { font-size:15px; }
 }
