@@ -86,7 +86,7 @@ async function explorer() {
     for(let i=0;i<=4;i++){
       let yy=60+i*52.5, xx=85+i*142.5;
       plot.append(svg("line",{x1:85,y1:yy,x2:655,y2:yy,stroke:"#dce3ed"}));
-      plot.append(svg("text",{x:75,y:yy+4,"text-anchor":"end",class:"tick"},(maxY+dy*.12-i*(dy*1.24)/4).toFixed(1)));
+      plot.append(svg("text",{x:75,y:yy+4,"text-anchor":"end",class:"tick"},(minY+dy*1.12-i*(dy*1.24)/4).toFixed(1)));
       plot.append(svg("text",{x:xx,y:290,"text-anchor":"middle",class:"tick"},(minX-dx*.08+i*dx*1.16/4).toFixed(0)));
     }
     plot.append(svg("text",{x:370,y:320,"text-anchor":"middle",class:"tick"},axis.selectedOptions[0].text));
