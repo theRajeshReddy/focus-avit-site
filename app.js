@@ -1,5 +1,32 @@
 "use strict";
 const byId = id => document.getElementById(id);
+const armLabels = {
+  "dense_default": "Dense (default)",
+  "dense_default_fast": "Dense (default, optimized)",
+  "dense_tf32": "Dense (FP32/TF32)",
+  "dense_tf32_fast": "Dense (FP32/TF32, optimized)",
+  "original_focus": "Fixed-budget Focus",
+  "original_focus_fast": "Fixed-budget Focus (optimized)",
+  "latest": "Focus-aViT",
+  "uiid1_reset": "U-IID 1 glimpse (reset)",
+  "uiid3_reset": "U-IID 3 glimpses (reset)",
+  "uiid3_carry": "U-IID 3 glimpses (carry)",
+  "obj_tile_mask_proxy": "Object-tile mask proxy",
+  "obj_tile_detector": "Object-tile YOLO + tracker",
+  "anchor_none": "Anchor, no guard",
+  "noanchor_none": "No anchor, no guard",
+  "anchor_strict_off": "Anchor, strict, recovery off",
+  "anchor_strict_on": "Anchor, strict, recovery on",
+  "noanchor_strict_off": "No anchor, strict, recovery off",
+  "noanchor_strict_on": "No anchor, strict, recovery on",
+  "anchor_partial_off": "Anchor, partial, recovery off",
+  "noanchor_partial_off": "No anchor, partial, recovery off",
+  "noanchor_partial_on": "No anchor, partial, recovery on",
+  "random_membership": "Random membership",
+  "periodic_membership": "Periodic membership"
+};
+const armLabel = key => armLabels[key] || key;
+
 const number = (value, digits = 2) => value === "" || value == null ? "—" : Number(value).toFixed(digits);
 async function load(path) {
   const response = await fetch(path);
@@ -67,12 +94,12 @@ async function explorer() {
     table.replaceChildren();
     for (const row of rows) {
       const tr=document.createElement("tr");
-      [row.arm, number(row[qualityKey]), number(row.tokens,1), number(row.step_ms), number(row.host_ms)].forEach((value,i)=>{
-        const cell=document.createElement(i===0?"th":"td"); if(i===0) cell.scope="row"; cell.textContent=value; tr.append(cell);
+      [armLabel(row.arm), number(row[qualityKey]), number(row.tokens,1), number(row.step_ms), number(row.host_ms)].forEach((value,i)=>{
+        const cell=document.createElement(i===0?"th":"td"); if(i===0) { cell.scope="row"; cell.title=row.arm; } cell.textContent=value; tr.append(cell);
       });
       table.append(tr);
     }
-    byId("study-caption").textContent=dataset.value.toUpperCase()+" "+qualityKey+" (%) · "+gpu.value;
+    byId("study-caption").textContent=dataset.value.toUpperCase()+" "+(qualityKey === 'JF' ? 'J&F' : 'J')+" (%) · "+gpu.value;
     byId("source").href="https://github.com/theRajeshReddy/focus-avit/blob/main/"+selected().source;
     const points=rows.filter(r=>r[axis.value] && r[qualityKey]).map(r=>({x:+r[axis.value],y:+r[qualityKey],name:r.arm}));
     const chart=byId("chart"); chart.replaceChildren();
@@ -100,7 +127,7 @@ async function explorer() {
     });
     groups.forEach(p=>{
       const latest=p.names.includes("latest");
-      const names=p.names.join(", ");
+      const names=p.names.map(armLabel).join(", ");
       const c=svg("circle",{cx:x(p.x),cy:y(p.y),r:latest?8:6,fill:latest?"#b45309":"#1e40af",opacity:"0.86",tabindex:"0","aria-label":names});
       c.append(svg("title",{},names+": "+p.x.toFixed(2)+", "+p.y.toFixed(2)));
       const show=()=>byId("point-detail").textContent=names+" · "+p.x.toFixed(2)+" · "+p.y.toFixed(2);
@@ -110,9 +137,9 @@ async function explorer() {
     chart.append(plot);
     const legend=document.createElement("p");
     legend.className="note";
-    legend.textContent="● Orange: latest Focus-aViT   ·   ● Blue: other arms. Coincident points list every arm.";
+    legend.textContent="● Orange: Focus-aViT   ·   ● Blue: comparison methods. Coincident points list all methods.";
     chart.append(legend);
-    const detail=document.createElement("p"); detail.id="point-detail"; detail.className="note"; detail.textContent="Focus or hover over a point to see its arm and values."; chart.append(detail);
+    const detail=document.createElement("p"); detail.id="point-detail"; detail.className="note"; detail.textContent="Focus or hover over a point to see the method and values."; chart.append(detail);
   }
   study.addEventListener("change",filter); dataset.addEventListener("change",filterGPU); gpu.addEventListener("change",render); axis.addEventListener("change",render);
   filter();
